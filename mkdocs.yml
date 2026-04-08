@@ -1,0 +1,72 @@
+site_name: PTX Reference for LLM Kernels
+site_description: >
+  A deep reference for PTX instructions on Ampere, Hopper, and Blackwell GPUs,
+  grounded in LLM training and inference use cases.
+
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - scheme: default
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - content.code.annotate
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+    - toc.follow
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - pymdownx.details
+  - tables
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Commands:
+    - Async Memory:
+      - cp.async: commands/cp_async.md
+      - cp.async.bulk (TMA): commands/cp_async_bulk.md
+    - Tensor Core MMA:
+      - mma.sync: commands/mma_sync.md
+      - wgmma.mma_async: commands/wgmma_mma_async.md
+      - ldmatrix: commands/ldmatrix.md
+    - Barriers & Pipelining:
+      - bar.sync: commands/bar_sync.md
+      - mbarrier: commands/mbarrier.md
+    - Warp-Level Ops:
+      - shfl.sync: commands/shfl_sync.md
+      - vote.sync / match.sync: commands/vote_sync.md
+      - elect.sync: commands/elect_sync.md
+    - Load/Store Cache Hints:
+      - ld.global cache modifiers: commands/ld_global_cache.md
+    - Hopper-Specific Control:
+      - setmaxnreg: commands/setmaxnreg.md
+      - griddepcontrol: commands/griddepcontrol.md
+    - Atomics:
+      - atom.global: commands/atom_global.md

@@ -1,0 +1,1991 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A deep reference for PTX instructions on Ampere, Hopper, and Blackwell GPUs, grounded in LLM training and inference use cases.
+">
+      
+      
+      
+      
+        <link rel="prev" href="../mma_sync/">
+      
+      
+        <link rel="next" href="../ldmatrix/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>wgmma.mma_async - PTX Reference for LLM Kernels</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#wgmmamma_async" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="PTX Reference for LLM Kernels" class="md-header__button md-logo" aria-label="PTX Reference for LLM Kernels" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PTX Reference for LLM Kernels
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              wgmma.mma_async
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../cp_async/" class="md-tabs__link">
+          
+  
+  
+  Commands
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="PTX Reference for LLM Kernels" class="md-nav__button md-logo" aria-label="PTX Reference for LLM Kernels" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    PTX Reference for LLM Kernels
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Commands
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Async Memory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Async Memory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cp_async/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cp.async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cp_async_bulk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cp.async.bulk (TMA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tensor Core MMA
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tensor Core MMA
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mma_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mma.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    wgmma.mma_async
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    wgmma.mma_async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#virtual-machine-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Virtual Machine Model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Virtual Machine Model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#warpgroup-execution-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warpgroup execution model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#instruction-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instruction syntax
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shape-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shape encoding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#accumulator-register-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accumulator register layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#operand-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operand sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#asynchronous-execution-and-commitwait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Asynchronous execution and commit/wait
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#motivating-use-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivating Use Cases
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Motivating Use Cases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flashattention-3-qkt-and-pv-on-h100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FlashAttention-3: QK^T and PV on H100
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-not-use-mmasync-on-hopper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why not use mma.sync on Hopper?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-commands-and-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Related Commands and Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Snippet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FAQ
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ldmatrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ldmatrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Barriers & Pipelining
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Barriers & Pipelining
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bar_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bar.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mbarrier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mbarrier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Warp-Level Ops
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Warp-Level Ops
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shfl_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    shfl.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vote_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vote.sync / match.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../elect_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    elect.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Load/Store Cache Hints
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Load/Store Cache Hints
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ld_global_cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ld.global cache modifiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hopper-Specific Control
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hopper-Specific Control
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setmaxnreg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    setmaxnreg
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../griddepcontrol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    griddepcontrol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atomics
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Atomics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atom_global/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    atom.global
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#virtual-machine-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Virtual Machine Model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Virtual Machine Model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#warpgroup-execution-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warpgroup execution model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#instruction-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instruction syntax
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shape-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shape encoding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#accumulator-register-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accumulator register layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#operand-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operand sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#asynchronous-execution-and-commitwait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Asynchronous execution and commit/wait
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#motivating-use-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivating Use Cases
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Motivating Use Cases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flashattention-3-qkt-and-pv-on-h100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FlashAttention-3: QK^T and PV on H100
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-not-use-mmasync-on-hopper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why not use mma.sync on Hopper?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-commands-and-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Related Commands and Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Snippet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FAQ
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="wgmmamma_async">wgmma.mma_async<a class="headerlink" href="#wgmmamma_async" title="Permanent link">&para;</a></h1>
+<p><strong>Introduced in</strong>: Hopper (SM 9.0). Available on Blackwell (SM 10.0+).</p>
+<p><code>wgmma.mma_async</code> is the warpgroup-level asynchronous matrix multiply-accumulate
+instruction. It operates across all 128 threads of a warpgroup (4 consecutive warps)
+and dispatches computation to the Tensor Core units asynchronously — the warpgroup
+can issue subsequent <code>wgmma</code> calls before earlier ones complete, enabling a
+sustained pipeline of in-flight operations. The result accumulates into a set of
+registers distributed across the 128 threads.</p>
+<p>This is the primary FLOP-generating instruction for transformer kernels on Hopper.
+On H100, a single SM can sustain ~1000 TFLOP/s of fp16 through <code>wgmma</code>; getting
+close to that number requires pipelining it with TMA loads via <code>mbarrier</code> so the
+Tensor Cores are never waiting for data.</p>
+<hr />
+<h2 id="virtual-machine-model">Virtual Machine Model<a class="headerlink" href="#virtual-machine-model" title="Permanent link">&para;</a></h2>
+<h3 id="warpgroup-execution-model">Warpgroup execution model<a class="headerlink" href="#warpgroup-execution-model" title="Permanent link">&para;</a></h3>
+<p>A warpgroup is a group of <strong>4 consecutive warps</strong> (128 threads) that must be
+<strong>converged</strong> (all executing the same instruction) when <code>wgmma.mma_async</code> is issued.
+The SM dispatches the operation to the Tensor Core units as a unit; the 128 threads
+do not each perform independent multiplications. If any thread in the warpgroup
+diverges (e.g. due to a conditional branch), the result is undefined.</p>
+<p>All 128 threads must call <code>wgmma.mma_async</code> with identical arguments, except for
+the accumulator registers (which are per-thread fragments of the output tile).</p>
+<h3 id="instruction-syntax">Instruction syntax<a class="headerlink" href="#instruction-syntax" title="Permanent link">&para;</a></h3>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">wgmma</span><span class="nv">.mma_async.sync.aligned.mMnNkK.dtype.atype.btype</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="nv">d_regs</span><span class="o">,</span><span class="w">          </span><span class="c">// accumulator: output registers (in-out, per thread fragment)</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nv">a_desc_or_regs</span><span class="o">,</span><span class="w">  </span><span class="c">// A operand: shared memory descriptor OR register array</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nv">b_desc</span><span class="o">,</span><span class="w">          </span><span class="c">// B operand: shared memory descriptor (always smem)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nv">scale_d</span><span class="o">,</span><span class="w">         </span><span class="c">// 1 = accumulate into d_regs; 0 = overwrite</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nv">scale_a</span><span class="o">,</span><span class="w">         </span><span class="c">// input scale (1 or -1)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nv">scale_b</span><span class="o">,</span><span class="w">         </span><span class="c">// input scale (1 or -1)</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nv">trans_a</span><span class="o">,</span><span class="w">         </span><span class="c">// 0 = no transpose, 1 = transpose A (register path only)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nv">trans_b</span><span class="p">;</span><span class="w">         </span><span class="c">// 0 = no transpose, 1 = transpose B</span>
+</span></code></pre></div>
+<h3 id="shape-encoding">Shape encoding<a class="headerlink" href="#shape-encoding" title="Permanent link">&para;</a></h3>
+<p>The shape <code>mMnNkK</code> specifies the tile dimensions. For fp16/bf16 accumulating to fp32,
+the supported shapes include:</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>M</th>
+<th>N</th>
+<th>K</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m64n64k16</code></td>
+<td>64</td>
+<td>64</td>
+<td>16</td>
+<td>Smallest N</td>
+</tr>
+<tr>
+<td><code>m64n128k16</code></td>
+<td>64</td>
+<td>128</td>
+<td>16</td>
+<td>Common in attention</td>
+</tr>
+<tr>
+<td><code>m64n256k16</code></td>
+<td>64</td>
+<td>256</td>
+<td>16</td>
+<td>Largest N</td>
+</tr>
+</tbody>
+</table>
+<p>M is always 64 for fp16/bf16. K is 16 for fp16/bf16 (32 for tf32, 64 for int8).</p>
+<h3 id="accumulator-register-layout">Accumulator register layout<a class="headerlink" href="#accumulator-register-layout" title="Permanent link">&para;</a></h3>
+<p>For shape <code>m64n128k16</code> with fp32 accumulators:
+- Output tile: 64 × 128 = 8192 elements
+- Per thread: 8192 / 128 threads = <strong>64 fp32 registers</strong></p>
+<p>These 64 registers are distributed in a specific pattern across the 128 threads.
+You never directly address them by index — they are held in named register groups
+in PTX (e.g. <code>{%acc0, %acc1, ..., %acc63}</code>). The pattern is defined by the PTX ISA
+for each shape and matches what <code>wgmma</code> expects when accumulating.</p>
+<div class="admonition warning">
+<p class="admonition-title">Register pressure</p>
+<p>For <code>m64n128k16</code>, 64 fp32 accumulator registers per thread is substantial.
+A warpgroup also needs registers for loop indices, addresses, and predicate
+values. This is why <code>setmaxnreg</code> is used in practice: the consumer warpgroup
+calls <code>setmaxnreg.inc 232</code> to claim the register budget it needs, and the
+producer warpgroup calls <code>setmaxnreg.dec 40</code> to release what it doesn't use.</p>
+</div>
+<h3 id="operand-sources">Operand sources<a class="headerlink" href="#operand-sources" title="Permanent link">&para;</a></h3>
+<p><strong>A operand</strong>: either
+- A <strong>shared memory descriptor</strong> (<code>.a_desc</code>) — the warpgroup reads the A tile from
+  shared memory via the descriptor. This is the typical Hopper path.
+- A <strong>register array</strong> — each thread provides a fragment of A from its registers.
+  Used when A is computed (e.g. from a previous <code>wgmma</code>) rather than loaded.</p>
+<p><strong>B operand</strong>: always a <strong>shared memory descriptor</strong>. B must always come from shared
+memory. The descriptor encodes the address, dimensions, and swizzle pattern.</p>
+<h3 id="asynchronous-execution-and-commitwait">Asynchronous execution and commit/wait<a class="headerlink" href="#asynchronous-execution-and-commitwait" title="Permanent link">&para;</a></h3>
+<p><code>wgmma.mma_async</code> returns immediately in the issuing warpgroup — the computation
+may still be in progress. To ensure a set of operations has completed before reading
+accumulators:</p>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">wgmma</span><span class="nv">.commit_group.sync.aligned</span><span class="p">;</span><span class="w">    </span><span class="c">// commit all in-flight wgmma ops as a group</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">wgmma</span><span class="nv">.wait_group.sync.aligned</span><span class="w">  </span><span class="nv">N</span><span class="p">;</span><span class="w">   </span><span class="c">// wait until at most N groups are still in flight</span>
+</span></code></pre></div>
+<p><code>wgmma.wait_group 0</code> waits for all committed groups to complete. This is analogous
+to <code>cp.async.commit_group</code> / <code>wait_group</code> for TMA loads.</p>
+<div class="admonition note">
+<p class="admonition-title">Reading accumulators</p>
+<p>You may not read accumulator registers until after a <code>wgmma.wait_group</code> that
+covers the operations that wrote them. Reading accumulators while a <code>wgmma</code>
+is in flight produces undefined results.</p>
+</div>
+<hr />
+<h2 id="motivating-use-cases">Motivating Use Cases<a class="headerlink" href="#motivating-use-cases" title="Permanent link">&para;</a></h2>
+<h3 id="flashattention-3-qkt-and-pv-on-h100">FlashAttention-3: QK^T and PV on H100<a class="headerlink" href="#flashattention-3-qkt-and-pv-on-h100" title="Permanent link">&para;</a></h3>
+<p>FlashAttention's inner loop performs two matrix multiplications per KV block:
+1. <code>scores = Q × K^T</code> — a (seqlen_q_tile × head_dim) × (head_dim × seqlen_k_tile) multiply
+2. <code>output += softmax(scores) × V</code> — a (seqlen_q_tile × seqlen_k_tile) × (seqlen_k_tile × head_dim) multiply</p>
+<p>On Hopper, both are executed as <code>wgmma.mma_async</code>. The key to high performance
+is that <code>wgmma</code> is async: the consumer warpgroup can have the next tile's <code>wgmma</code>
+instruction in flight while waiting for the current tile's <code>mbarrier</code> to signal
+TMA completion. The Tensor Cores are never idle.</p>
+<p>FA3 achieves &gt;75% of H100's theoretical FLOP/s for large sequence lengths precisely
+because the TMA load latency is fully hidden behind <code>wgmma</code> computation.</p>
+<h3 id="why-not-use-mmasync-on-hopper">Why not use <code>mma.sync</code> on Hopper?<a class="headerlink" href="#why-not-use-mmasync-on-hopper" title="Permanent link">&para;</a></h3>
+<p><code>mma.sync</code> is warp-level (32 threads) and synchronous. On Hopper, it still works,
+but <code>wgmma.mma_async</code> is strictly better for large tiles:</p>
+<ul>
+<li><strong>4× the throughput</strong> per instruction issue (128 vs 32 threads)</li>
+<li><strong>Async</strong>: the warpgroup is not blocked waiting for completion</li>
+<li><strong>Smem operands</strong>: A and B come from shared memory via descriptors, matching
+  the TMA pipeline model. With <code>mma.sync</code>, you must manually distribute operands
+  using <code>ldmatrix</code>, which requires explicit register layout management.</li>
+</ul>
+<p>The trade-off is that <code>wgmma</code> requires full warpgroup convergence and more register
+budget — simpler kernels on Hopper still use <code>mma.sync</code>.</p>
+<hr />
+<h2 id="related-commands-and-flow">Related Commands and Flow<a class="headerlink" href="#related-commands-and-flow" title="Permanent link">&para;</a></h2>
+<p><code>wgmma.mma_async</code> is the compute kernel of the Hopper tile pipeline. It always
+appears within a larger sequence:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Each loop iteration (one K tile):
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>─────────────────────────────────────────────────────────────────────
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  [Producer warpgroup]            [Consumer warpgroup]
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  elect.sync → pick lead thread
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  mbarrier.arrive.expect_tx       ← phase token passed to consumer
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  cp.async.bulk.tensor            ← TMA issues async DMA
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>                                  mbarrier.wait   ← wait for TMA to finish
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  (already issuing next tile)     wgmma.mma_async ← compute on loaded tile
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>                                  wgmma.mma_async ← may chain multiple K steps
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>                                  wgmma.commit_group
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  (next tile TMA lands)           wgmma.wait_group 0
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>                                  (read accumulators: softmax, rescale, etc.)
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>─────────────────────────────────────────────────────────────────────
+</span></code></pre></div>
+<p><strong><a href="../mbarrier/"><code>mbarrier</code></a></strong>: the synchronization primitive the consumer uses to
+know TMA has finished writing shared memory. <code>mbarrier.wait</code> must complete before
+<code>wgmma.mma_async</code> reads from the smem descriptor.</p>
+<p><strong><a href="../cp_async_bulk/"><code>cp.async.bulk.tensor</code> (TMA)</a></strong>: populates the shared memory
+tile that <code>wgmma</code> consumes. The B (and sometimes A) descriptors passed to <code>wgmma</code>
+point to this tile.</p>
+<p><strong><a href="../elect_sync/"><code>elect.sync</code></a></strong>: selects the single producer thread that issues
+the TMA instruction, since <code>cp.async.bulk.tensor</code> is a singleton operation.</p>
+<p><strong><a href="../setmaxnreg/"><code>setmaxnreg</code></a></strong>: called at kernel startup by each warpgroup to
+carve out the register budget appropriate for its role (producer: few; consumer: many).</p>
+<p><strong>[<code>wgmma.commit_group</code> / <code>wgmma.wait_group</code>]</strong>: the async pipeline control for
+<code>wgmma</code> itself, analogous to <code>cp.async.commit_group</code> / <code>wait_group</code> for TMA.</p>
+<hr />
+<h2 id="code-snippet">Code Snippet<a class="headerlink" href="#code-snippet" title="Permanent link">&para;</a></h2>
+<p>The following shows the consumer warpgroup's inner loop for one sequence of KV
+tiles in a FlashAttention-style kernel. It assumes the producer warpgroup has
+already issued TMA loads and passed the phase tokens via shared memory.</p>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c">// Register declarations (consumer warpgroup)</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c">// Accumulator registers for QK^T output tile (m64n128k16, fp32 accum).</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c">// 64 fp32 registers per thread, distributed across 128 threads.</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c">// Named as a contiguous group — wgmma reads and writes these atomically.</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="kr">.reg</span><span class="w"> </span><span class="kt">.f32</span><span class="w">  </span><span class="nv">%acc</span><span class="p">&lt;</span><span class="m">64</span><span class="p">&gt;;</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c">// Phase tokens from the producer warpgroup, one per pipeline stage.</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c">// In a double-buffered kernel, stage 0 and stage 1 alternate.</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="kr">.reg</span><span class="w"> </span><span class="kt">.b64</span><span class="w">  </span><span class="nv">%phase_token</span><span class="p">;</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c">// Shared memory descriptors for K and V tiles (encoding smem address + layout).</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="kr">.reg</span><span class="w"> </span><span class="kt">.b64</span><span class="w">  </span><span class="nv">%k_desc</span><span class="o">,</span><span class="w"> </span><span class="nv">%v_desc</span><span class="p">;</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c">// Step 1: Initialize accumulators to zero before the K-tile loop.</span>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c">//</span>
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="c">// scale_d = 0 on the first call overwrites accumulators.</span>
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="c">// On subsequent calls, scale_d = 1 accumulates into them.</span>
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="c">// (accumulators are zero-initialized implicitly via scale_d=0 on first wgmma)</span>
+</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>
+</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="c">// K-tile loop body (one iteration shown; typically ~8–16 iterations)</span>
+</span><span id="__span-3-27"><a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-3-28"><a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>
+</span><span id="__span-3-29"><a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a><span class="c">// Wait for the TMA load of the K tile (stage 0) to complete.</span>
+</span><span id="__span-3-30"><a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a><span class="c">// %phase_token was captured by the producer before the TMA issue</span>
+</span><span id="__span-3-31"><a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a><span class="c">// and written to shared memory for the consumer to read.</span>
+</span><span id="__span-3-32"><a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a><span class="nl">mbarrier.wait.shared:</span><span class="err">:</span><span class="nv">cta.b64</span><span class="w">  </span><span class="p">[</span><span class="nv">mbar_k_stage0</span><span class="p">]</span><span class="o">,</span><span class="w"> </span><span class="nv">%phase_token</span><span class="p">;</span>
+</span><span id="__span-3-33"><a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>
+</span><span id="__span-3-34"><a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a><span class="c">// Issue wgmma for QK^T: D = Q (from registers) × K^T (from smem).</span>
+</span><span id="__span-3-35"><a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a><span class="c">//</span>
+</span><span id="__span-3-36"><a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a><span class="c">// Arguments:</span>
+</span><span id="__span-3-37"><a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a><span class="c">//   {%acc0,...,%acc63} — accumulator (output + input for accumulation)</span>
+</span><span id="__span-3-38"><a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a><span class="c">//   [%q_regs]         — A = Q tile, from registers (the Q tile is kept</span>
+</span><span id="__span-3-39"><a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a><span class="c">//                       in registers across the entire K-tile loop)</span>
+</span><span id="__span-3-40"><a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a><span class="c">//   [%k_desc]         — B = K tile, from shared memory via descriptor</span>
+</span><span id="__span-3-41"><a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a><span class="c">//   1,                — scale_d: 1 = accumulate (0 would overwrite)</span>
+</span><span id="__span-3-42"><a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a><span class="c">//   1, 1,             — scale_a, scale_b: no negation</span>
+</span><span id="__span-3-43"><a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a><span class="c">//   0, 1;             — trans_a=0 (Q not transposed),</span>
+</span><span id="__span-3-44"><a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a><span class="c">//                       trans_b=1 (K is transposed for QK^T)</span>
+</span><span id="__span-3-45"><a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a><span class="c">//</span>
+</span><span id="__span-3-46"><a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a><span class="c">// This call returns immediately. Tensor Cores are now working.</span>
+</span><span id="__span-3-47"><a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a><span class="k">wgmma</span><span class="nv">.mma_async.sync.aligned.m64n128k16.f32.f16.f16</span>
+</span><span id="__span-3-48"><a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a><span class="w">    </span><span class="p">{</span><span class="nv">%acc0</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc1</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc2</span><span class="o">,</span><span class="w">  </span><span class="nv">%acc3</span><span class="o">,</span><span class="w">  </span><span class="nv">%acc4</span><span class="o">,</span><span class="w">  </span><span class="nv">%acc5</span><span class="o">,</span><span class="w">  </span><span class="nv">%acc6</span><span class="o">,</span><span class="w">  </span><span class="nv">%acc7</span><span class="o">,</span>
+</span><span id="__span-3-49"><a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a><span class="w">     </span><span class="nv">%acc8</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc9</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc10</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc11</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc12</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc13</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc14</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc15</span><span class="o">,</span>
+</span><span id="__span-3-50"><a id="__codelineno-3-50" name="__codelineno-3-50" href="#__codelineno-3-50"></a><span class="w">     </span><span class="c">// ... 64 registers total, truncated for readability</span>
+</span><span id="__span-3-51"><a id="__codelineno-3-51" name="__codelineno-3-51" href="#__codelineno-3-51"></a><span class="w">     </span><span class="nv">%acc48</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc49</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc50</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc51</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc52</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc53</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc54</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc55</span><span class="o">,</span>
+</span><span id="__span-3-52"><a id="__codelineno-3-52" name="__codelineno-3-52" href="#__codelineno-3-52"></a><span class="w">     </span><span class="nv">%acc56</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc57</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc58</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc59</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc60</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc61</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc62</span><span class="o">,</span><span class="w"> </span><span class="nv">%acc63</span><span class="p">}</span><span class="o">,</span>
+</span><span id="__span-3-53"><a id="__codelineno-3-53" name="__codelineno-3-53" href="#__codelineno-3-53"></a><span class="w">    </span><span class="p">[</span><span class="nv">%q_regs</span><span class="p">]</span><span class="o">,</span>
+</span><span id="__span-3-54"><a id="__codelineno-3-54" name="__codelineno-3-54" href="#__codelineno-3-54"></a><span class="w">    </span><span class="p">[</span><span class="nv">%k_desc</span><span class="p">]</span><span class="o">,</span>
+</span><span id="__span-3-55"><a id="__codelineno-3-55" name="__codelineno-3-55" href="#__codelineno-3-55"></a><span class="w">    </span><span class="m">1</span><span class="o">,</span><span class="w"> </span><span class="m">1</span><span class="o">,</span><span class="w"> </span><span class="m">1</span><span class="o">,</span><span class="w"> </span><span class="m">0</span><span class="o">,</span><span class="w"> </span><span class="m">1</span><span class="p">;</span>
+</span><span id="__span-3-56"><a id="__codelineno-3-56" name="__codelineno-3-56" href="#__codelineno-3-56"></a>
+</span><span id="__span-3-57"><a id="__codelineno-3-57" name="__codelineno-3-57" href="#__codelineno-3-57"></a><span class="c">// While Tensor Cores are computing QK^T, we can prepare descriptors</span>
+</span><span id="__span-3-58"><a id="__codelineno-3-58" name="__codelineno-3-58" href="#__codelineno-3-58"></a><span class="c">// for the next stage, update loop counters, etc. The warpgroup is not stalled.</span>
+</span><span id="__span-3-59"><a id="__codelineno-3-59" name="__codelineno-3-59" href="#__codelineno-3-59"></a>
+</span><span id="__span-3-60"><a id="__codelineno-3-60" name="__codelineno-3-60" href="#__codelineno-3-60"></a><span class="c">// Commit this wgmma operation as a group, then wait for it to finish.</span>
+</span><span id="__span-3-61"><a id="__codelineno-3-61" name="__codelineno-3-61" href="#__codelineno-3-61"></a><span class="c">// In a multi-stage pipeline, we would issue multiple wgmma calls</span>
+</span><span id="__span-3-62"><a id="__codelineno-3-62" name="__codelineno-3-62" href="#__codelineno-3-62"></a><span class="c">// before committing and waiting (wgmma.wait_group 1 to keep one in flight).</span>
+</span><span id="__span-3-63"><a id="__codelineno-3-63" name="__codelineno-3-63" href="#__codelineno-3-63"></a><span class="k">wgmma</span><span class="nv">.commit_group.sync.aligned</span><span class="p">;</span>
+</span><span id="__span-3-64"><a id="__codelineno-3-64" name="__codelineno-3-64" href="#__codelineno-3-64"></a><span class="k">wgmma</span><span class="nv">.wait_group.sync.aligned</span><span class="w">  </span><span class="m">0</span><span class="p">;</span>
+</span><span id="__span-3-65"><a id="__codelineno-3-65" name="__codelineno-3-65" href="#__codelineno-3-65"></a>
+</span><span id="__span-3-66"><a id="__codelineno-3-66" name="__codelineno-3-66" href="#__codelineno-3-66"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-3-67"><a id="__codelineno-3-67" name="__codelineno-3-67" href="#__codelineno-3-67"></a><span class="c">// Accumulators now hold the QK^T tile for this K-tile iteration.</span>
+</span><span id="__span-3-68"><a id="__codelineno-3-68" name="__codelineno-3-68" href="#__codelineno-3-68"></a><span class="c">//</span>
+</span><span id="__span-3-69"><a id="__codelineno-3-69" name="__codelineno-3-69" href="#__codelineno-3-69"></a><span class="c">// Each thread&#39;s %acc0..%acc63 collectively form the 64×128 output</span>
+</span><span id="__span-3-70"><a id="__codelineno-3-70" name="__codelineno-3-70" href="#__codelineno-3-70"></a><span class="c">// tile, partitioned by the wgmma fragment layout.</span>
+</span><span id="__span-3-71"><a id="__codelineno-3-71" name="__codelineno-3-71" href="#__codelineno-3-71"></a><span class="c">//</span>
+</span><span id="__span-3-72"><a id="__codelineno-3-72" name="__codelineno-3-72" href="#__codelineno-3-72"></a><span class="c">// Next steps (not shown):</span>
+</span><span id="__span-3-73"><a id="__codelineno-3-73" name="__codelineno-3-73" href="#__codelineno-3-73"></a><span class="c">//   1. Online softmax: reduce the row-max across the accumulator</span>
+</span><span id="__span-3-74"><a id="__codelineno-3-74" name="__codelineno-3-74" href="#__codelineno-3-74"></a><span class="c">//      fragment using shfl.sync, then rescale old accumulators</span>
+</span><span id="__span-3-75"><a id="__codelineno-3-75" name="__codelineno-3-75" href="#__codelineno-3-75"></a><span class="c">//      and exponentiate the new scores.</span>
+</span><span id="__span-3-76"><a id="__codelineno-3-76" name="__codelineno-3-76" href="#__codelineno-3-76"></a><span class="c">//   2. Repeat with wgmma for PV: multiply softmax output by V tile.</span>
+</span><span id="__span-3-77"><a id="__codelineno-3-77" name="__codelineno-3-77" href="#__codelineno-3-77"></a><span class="c">//   3. After all K-tile iterations, write output to global memory.</span>
+</span><span id="__span-3-78"><a id="__codelineno-3-78" name="__codelineno-3-78" href="#__codelineno-3-78"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span></code></pre></div>
+<p>The key insight the snippet illustrates: <code>wgmma.mma_async</code> returns <strong>before the
+Tensor Cores have finished</strong>, and <code>wgmma.commit_group</code> / <code>wait_group</code> are the
+mechanism to synchronize on completion. In a real pipelined kernel, the <code>wait_group</code>
+call is deferred as long as possible — ideally until just before the accumulators
+are needed for the next stage of computation (e.g. the online softmax rescaling) —
+giving the Tensor Cores maximum time to operate in the background.</p>
+<hr />
+<h2 id="faq">FAQ<a class="headerlink" href="#faq" title="Permanent link">&para;</a></h2>
+<p><strong>1. What does "warpgroup convergence" actually mean, and what breaks if it isn't met?</strong></p>
+<p>All 128 threads in the warpgroup must be executing the same <code>wgmma.mma_async</code>
+instruction at the same time. The SM's scheduling hardware dispatches the operation
+as a single unit across all 4 warps. If any warp is doing something else (e.g.
+took a branch before the <code>wgmma</code>), the hardware behavior is undefined — in practice
+this typically produces silently wrong accumulator values or hangs. CUDA's warpgroup
+programming model requires that all code paths either all execute or all skip a
+given <code>wgmma</code>, without exception. This is why <code>elect.sync</code> (not <code>setp.eq %tid.x, 0</code>)
+is used for singleton operations in the producer: you cannot branch some warps away
+from the warpgroup's main execution path.</p>
+<p><strong>2. Can I read an accumulator register while a <code>wgmma</code> is in flight?</strong></p>
+<p>No. The accumulator registers are physically held in the Tensor Core's register
+file while an operation is in progress, and reading them before <code>wgmma.wait_group</code>
+produces undefined results. This is different from <code>mma.sync</code>, which is synchronous —
+with <code>mma.sync</code>, registers are immediately readable after the instruction completes.
+The benefit is that <code>wgmma</code> can pipeline: a second <code>wgmma</code> call using the same
+accumulator registers can be issued before the first finishes, with the hardware
+chaining the results.</p>
+<p><strong>3. What is the smem descriptor and how is it constructed?</strong></p>
+<p>The descriptor is a 64-bit value encoding the shared memory base address, the tile
+dimensions, the leading dimension stride, and the swizzle mode (how addresses are
+scrambled to avoid shared memory bank conflicts). It is constructed using the
+<code>mma.desc</code> instruction or precomputed at kernel launch and passed as a parameter.
+The swizzle mode must match how the TMA loaded the tile — a mismatch produces
+silently wrong results. In CUTLASS, this is handled by the <code>smem_desc</code> abstraction;
+in hand-written PTX, it requires careful alignment between TMA descriptor
+construction and <code>wgmma</code> descriptor construction.</p>
+<p><strong>4. How many <code>wgmma</code> operations can be in flight simultaneously?</strong></p>
+<p>The hardware has a limited number of in-flight <code>wgmma</code> slots (implementation-defined,
+typically 2–4). <code>wgmma.commit_group</code> creates a fence between groups, and
+<code>wgmma.wait_group N</code> waits until at most N groups are still in-flight. In a double-
+buffered kernel, <code>wgmma.wait_group 1</code> keeps one group in flight while preparing the
+next, maximizing Tensor Core utilization.</p>
+<p><strong>5. How does <code>wgmma</code> interact with <code>mma.sync</code> — can I mix them in the same kernel?</strong></p>
+<p>They can coexist in the same kernel but should not be mixed within the same warpgroup's
+critical path. <code>mma.sync</code> is warp-level and synchronous; <code>wgmma.mma_async</code> is
+warpgroup-level and async. Using both for the same accumulator would require careful
+synchronization and provides no benefit. The typical pattern is: use <code>wgmma</code> for the
+main compute-intensive loops, and <code>mma.sync</code> only if a specific sub-operation (e.g.
+a small auxiliary computation) genuinely cannot use the warpgroup model.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "content.code.annotate", "content.code.copy", "search.suggest", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

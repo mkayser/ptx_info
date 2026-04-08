@@ -1,0 +1,2118 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A deep reference for PTX instructions on Ampere, Hopper, and Blackwell GPUs, grounded in LLM training and inference use cases.
+">
+      
+      
+      
+      
+        <link rel="prev" href="../bar_sync/">
+      
+      
+        <link rel="next" href="../shfl_sync/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>mbarrier - PTX Reference for LLM Kernels</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#mbarrier" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="PTX Reference for LLM Kernels" class="md-header__button md-logo" aria-label="PTX Reference for LLM Kernels" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PTX Reference for LLM Kernels
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              mbarrier
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../cp_async/" class="md-tabs__link">
+          
+  
+  
+  Commands
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="PTX Reference for LLM Kernels" class="md-nav__button md-logo" aria-label="PTX Reference for LLM Kernels" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    PTX Reference for LLM Kernels
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Commands
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Async Memory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Async Memory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cp_async/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cp.async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cp_async_bulk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cp.async.bulk (TMA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tensor Core MMA
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tensor Core MMA
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mma_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mma.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wgmma_mma_async/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    wgmma.mma_async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ldmatrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ldmatrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Barriers & Pipelining
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Barriers & Pipelining
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bar_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bar.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mbarrier
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mbarrier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#virtual-machine-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Virtual Machine Model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Virtual Machine Model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-barrier-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The barrier object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#instructions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instructions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Instructions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mbarrierinit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mbarrier.init
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mbarrierarrive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mbarrier.arrive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mbarrierarriveexpect_tx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mbarrier.arrive.expect_tx
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tma-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TMA integration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mbarrierwait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mbarrier.wait
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mbarriertest_wait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mbarrier.test_wait
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#state-encoding-of-the-phase-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State encoding of the phase token
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#motivating-use-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivating Use Cases
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Motivating Use Cases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flashattention-3-on-hopper-tma-pipelined-qkt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FlashAttention-3 on Hopper: TMA-pipelined QK^T
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#double-buffered-kv-tile-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Double-buffered K/V tile loading
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gradient-accumulation-synchronization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gradient accumulation synchronization
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-commands-and-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Related Commands and Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Snippet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FAQ
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Warp-Level Ops
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Warp-Level Ops
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shfl_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    shfl.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vote_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vote.sync / match.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../elect_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    elect.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Load/Store Cache Hints
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Load/Store Cache Hints
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ld_global_cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ld.global cache modifiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hopper-Specific Control
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hopper-Specific Control
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setmaxnreg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    setmaxnreg
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../griddepcontrol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    griddepcontrol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atomics
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Atomics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atom_global/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    atom.global
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#virtual-machine-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Virtual Machine Model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Virtual Machine Model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-barrier-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The barrier object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#instructions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instructions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Instructions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mbarrierinit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mbarrier.init
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mbarrierarrive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mbarrier.arrive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mbarrierarriveexpect_tx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mbarrier.arrive.expect_tx
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tma-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TMA integration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mbarrierwait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mbarrier.wait
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mbarriertest_wait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mbarrier.test_wait
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#state-encoding-of-the-phase-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State encoding of the phase token
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#motivating-use-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivating Use Cases
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Motivating Use Cases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flashattention-3-on-hopper-tma-pipelined-qkt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FlashAttention-3 on Hopper: TMA-pipelined QK^T
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#double-buffered-kv-tile-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Double-buffered K/V tile loading
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gradient-accumulation-synchronization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gradient accumulation synchronization
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-commands-and-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Related Commands and Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Snippet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FAQ
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="mbarrier">mbarrier<a class="headerlink" href="#mbarrier" title="Permanent link">&para;</a></h1>
+<p><strong>Introduced in</strong>: Hopper (SM 9.0). Available on Blackwell (SM 10.0+).</p>
+<p><code>mbarrier</code> is a family of instructions operating on a phase-based barrier object
+stored in shared memory. It is the synchronization primitive that makes Hopper's
+producer/consumer pipeline model possible: unlike <code>bar.sync</code>, an <code>mbarrier</code> can
+receive completion signals directly from hardware async engines (TMA, wgmma),
+not just from threads. This allows a consumer warpgroup to wait for a DMA transfer
+to land without any producer thread needing to poll or explicitly signal.</p>
+<hr />
+<h2 id="virtual-machine-model">Virtual Machine Model<a class="headerlink" href="#virtual-machine-model" title="Permanent link">&para;</a></h2>
+<h3 id="the-barrier-object">The barrier object<a class="headerlink" href="#the-barrier-object" title="Permanent link">&para;</a></h3>
+<p>An <code>mbarrier</code> object is an opaque <strong>8-byte value in shared memory</strong>, aligned to 8
+bytes. You should treat it as a black box with the following logical fields:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌───────────────────────────────────────────────────────────┐
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│  expected_count   │  pending_count  │  phase (1 bit)      │
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>└───────────────────────────────────────────────────────────┘
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expected_count</code></td>
+<td>Set at <code>mbarrier.init</code> time; the total number of arrive events needed to complete one phase</td>
+</tr>
+<tr>
+<td><code>pending_count</code></td>
+<td>Countdown. Starts at <code>expected_count</code>; decremented by each <code>arrive</code>. When it reaches 0, one phase completes.</td>
+</tr>
+<tr>
+<td><code>phase</code></td>
+<td>Alternates 0 → 1 → 0 each time <code>pending_count</code> reaches 0. This is what callers of <code>mbarrier.wait</code> are waiting for.</td>
+</tr>
+</tbody>
+</table>
+<p>When a phase completes, the barrier automatically resets: <code>pending_count</code> is
+restored to <code>expected_count</code> and <code>phase</code> flips. The object is immediately ready
+for the next iteration — no re-initialization needed.</p>
+<div class="admonition warning">
+<p class="admonition-title">Thread safety</p>
+<p>All <code>mbarrier</code> operations on a single object are <strong>atomic</strong> — concurrent arrives
+from multiple threads and from hardware async engines are safe. However,
+<code>mbarrier.init</code> must be called by exactly <strong>one thread</strong>, and all threads must
+observe the initialized state before issuing any other operation (use <code>bar.sync</code>
+after init).</p>
+</div>
+<h3 id="instructions">Instructions<a class="headerlink" href="#instructions" title="Permanent link">&para;</a></h3>
+<h4 id="mbarrierinit"><code>mbarrier.init</code><a class="headerlink" href="#mbarrierinit" title="Permanent link">&para;</a></h4>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nl">mbarrier.init.shared:</span><span class="err">:</span><span class="nv">cta.b64</span><span class="w">  </span><span class="p">[</span><span class="k">add</span><span class="nv">r</span><span class="p">]</span><span class="o">,</span><span class="w"> </span><span class="nv">count</span><span class="p">;</span>
+</span></code></pre></div>
+<p>Initializes the barrier at <code>[addr]</code> with <code>expected_count = count</code>.
+<code>count</code> is the total number of arrive events expected per phase. This includes
+both thread arrives (from <code>mbarrier.arrive</code>) and async transaction bytes
+(registered via <code>mbarrier.arrive.expect_tx</code>, decremented by TMA on completion).</p>
+<p>Call this from exactly one thread, then <code>bar.sync</code> before any other thread uses
+the barrier.</p>
+<h4 id="mbarrierarrive"><code>mbarrier.arrive</code><a class="headerlink" href="#mbarrierarrive" title="Permanent link">&para;</a></h4>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nl">mbarrier.arrive.shared:</span><span class="err">:</span><span class="nv">cta.b64</span><span class="w">  </span><span class="k">st</span><span class="nv">ate</span><span class="o">,</span><span class="w"> </span><span class="p">[</span><span class="k">add</span><span class="nv">r</span><span class="p">];</span>
+</span></code></pre></div>
+<p>Atomically decrements <code>pending_count</code> by 1. Returns a <code>state</code> token encoding
+the <strong>current phase</strong> (before this arrive might have caused a completion).
+This token is what you later pass to <code>mbarrier.wait</code>. The calling thread is <strong>not
+blocked</strong> — it continues executing immediately.</p>
+<h4 id="mbarrierarriveexpect_tx"><code>mbarrier.arrive.expect_tx</code><a class="headerlink" href="#mbarrierarriveexpect_tx" title="Permanent link">&para;</a></h4>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nl">mbarrier.arrive.expect_tx.shared:</span><span class="err">:</span><span class="nv">cta.b64</span><span class="w">  </span><span class="k">st</span><span class="nv">ate</span><span class="o">,</span><span class="w"> </span><span class="p">[</span><span class="k">add</span><span class="nv">r</span><span class="p">]</span><span class="o">,</span><span class="w"> </span><span class="nv">tx_bytes</span><span class="p">;</span>
+</span></code></pre></div>
+<p>A combined operation, used in TMA-based pipelines:</p>
+<ol>
+<li>Decrements <code>pending_count</code> by 1 (thread arrive, same as <code>mbarrier.arrive</code>)</li>
+<li>Adds <code>tx_bytes</code> to the pending count (tells the barrier to also wait for <code>tx_bytes</code>
+   of async transaction completions)</li>
+</ol>
+<p>Returns the phase token in <code>state</code>. Typically called by the producer thread just
+before issuing the TMA copy.</p>
+<h4 id="tma-integration">TMA integration<a class="headerlink" href="#tma-integration" title="Permanent link">&para;</a></h4>
+<p>When a <code>cp.async.bulk.tensor</code> instruction is issued with the
+<code>mbarrier::complete_tx::bytes [addr], N</code> qualifier, the TMA hardware atomically
+decrements <code>pending_count</code> at <code>[addr]</code> by <code>N</code> when the DMA transfer completes.
+This is the mechanism by which hardware "arrives" at the barrier without any
+thread involvement.</p>
+<h4 id="mbarrierwait"><code>mbarrier.wait</code><a class="headerlink" href="#mbarrierwait" title="Permanent link">&para;</a></h4>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nl">mbarrier.wait.shared:</span><span class="err">:</span><span class="nv">cta.b64</span><span class="w">  </span><span class="p">[</span><span class="k">add</span><span class="nv">r</span><span class="p">]</span><span class="o">,</span><span class="w"> </span><span class="k">st</span><span class="nv">ate</span><span class="p">;</span>
+</span></code></pre></div>
+<p>Spins until the barrier at <code>[addr]</code> has completed the phase encoded in <code>state</code>.
+Completion means: the phase encoded in <code>state</code> is no longer the current phase
+(i.e., it has already flipped). All threads in the warpgroup typically call this
+together; they resume only when the barrier releases.</p>
+<h4 id="mbarriertest_wait"><code>mbarrier.test_wait</code><a class="headerlink" href="#mbarriertest_wait" title="Permanent link">&para;</a></h4>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nl">mbarrier.test_wait.shared:</span><span class="err">:</span><span class="nv">cta.b64</span><span class="w">  </span><span class="nv">ready</span><span class="o">,</span><span class="w"> </span><span class="p">[</span><span class="k">add</span><span class="nv">r</span><span class="p">]</span><span class="o">,</span><span class="w"> </span><span class="k">st</span><span class="nv">ate</span><span class="p">;</span>
+</span></code></pre></div>
+<p>Non-blocking version: returns 1 in <code>ready</code> if the phase in <code>state</code> has already
+completed, 0 otherwise. Useful when you have other work to do while waiting.</p>
+<h3 id="state-encoding-of-the-phase-token">State encoding of the phase token<a class="headerlink" href="#state-encoding-of-the-phase-token" title="Permanent link">&para;</a></h3>
+<p>The token returned by <code>mbarrier.arrive</code> (and <code>arrive.expect_tx</code>) encodes which
+phase was <strong>current</strong> at the time of the arrive. Passing this token to
+<code>mbarrier.wait</code> asks: "has the barrier finished the phase that was active when I
+called arrive?" This is always the thing you want: wait for <em>this</em> tile's load to
+finish, not some future tile's.</p>
+<div class="admonition danger">
+<p class="admonition-title">Capture the token before arriving</p>
+<p>You must save the token returned by <code>mbarrier.arrive</code> <strong>before</strong> the barrier
+might complete (which could happen immediately if you are the last arriver).
+Once the phase flips, the token from a new <code>arrive</code> encodes the next phase.
+Passing the wrong phase token to <code>mbarrier.wait</code> causes a hang.</p>
+</div>
+<hr />
+<h2 id="motivating-use-cases">Motivating Use Cases<a class="headerlink" href="#motivating-use-cases" title="Permanent link">&para;</a></h2>
+<h3 id="flashattention-3-on-hopper-tma-pipelined-qkt">FlashAttention-3 on Hopper: TMA-pipelined QK^T<a class="headerlink" href="#flashattention-3-on-hopper-tma-pipelined-qkt" title="Permanent link">&para;</a></h3>
+<p>FlashAttention computes attention scores in tiles, iterating over K and V blocks.
+On Hopper, FA3 uses a <strong>warpgroup split</strong>:</p>
+<ul>
+<li><strong>Producer warpgroup</strong>: issues TMA loads for the next K tile into shared memory</li>
+<li><strong>Consumer warpgroup</strong>: runs <code>wgmma.mma_async</code> on the current K tile</li>
+</ul>
+<p>These two groups overlap in time. The question is: how does the consumer know when
+the producer's TMA load has landed?</p>
+<p><code>bar.sync</code> is insufficient because:</p>
+<ol>
+<li>TMA is a hardware DMA engine, not a thread. <code>bar.sync</code> counts thread arrivals;
+   it has no mechanism to count hardware completions.</li>
+<li>The producer warpgroup does not "wait" for TMA — it issues the copy and moves on.
+   There is no producer thread sitting around ready to call <code>bar.sync</code> when the copy
+   finishes.</li>
+</ol>
+<p><code>mbarrier</code> solves this: the producer calls <code>mbarrier.arrive.expect_tx</code> (registering
+that TMA bytes are incoming), issues the TMA copy (which will decrement the barrier
+when done), and returns the phase token to the consumer. The consumer calls
+<code>mbarrier.wait</code> with that token and blocks until TMA hardware has finished writing
+shared memory — with no thread involvement on the producer side after the issue.</p>
+<h3 id="double-buffered-kv-tile-loading">Double-buffered K/V tile loading<a class="headerlink" href="#double-buffered-kv-tile-loading" title="Permanent link">&para;</a></h3>
+<p>In a multi-stage pipeline (2 or more buffers), each buffer slot has its own
+<code>mbarrier</code> object. The producer cycles through barriers issuing loads; the consumer
+cycles through them waiting. The phase mechanism ensures that if the consumer laps
+the producer (unlikely, but protected against), it does not falsely see an old
+barrier as complete.</p>
+<h3 id="gradient-accumulation-synchronization">Gradient accumulation synchronization<a class="headerlink" href="#gradient-accumulation-synchronization" title="Permanent link">&para;</a></h3>
+<p>In backward-pass kernels, <code>mbarrier</code> can synchronize between a thread computing
+partial gradients and another writing them out asynchronously — the same
+producer/consumer pattern applied to writes rather than reads.</p>
+<hr />
+<h2 id="related-commands-and-flow">Related Commands and Flow<a class="headerlink" href="#related-commands-and-flow" title="Permanent link">&para;</a></h2>
+<p><code>mbarrier</code> does not stand alone. In a typical Hopper attention kernel, the full
+pipeline involves four instructions working in concert:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Producer warpgroup                    Consumer warpgroup
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>──────────────────────────────────    ──────────────────────────────────
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>elect.sync  (pick one lead thread)
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  │
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  ▼
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>mbarrier.arrive.expect_tx             (save token for consumer to use)
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  │
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  ▼
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>cp.async.bulk.tensor ──────────────────────────────────┐
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  │                  (TMA issues async DMA)            │
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>  │                                                    ▼
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  │                                              mbarrier.wait
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>  │                                              (spins until TMA done)
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>  │ (TMA completion) ─────────────────────────► mbarrier decremented
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>  │                                                    │
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>  ▼                                                    ▼
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>  (free to issue next tile&#39;s TMA)               wgmma.mma_async
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>                                                (compute on loaded tile)
+</span></code></pre></div>
+<p><strong><code>elect.sync</code></strong> (Hopper+): used by the producer warpgroup to elect a single
+thread to issue the singleton TMA instruction. See <a href="../elect_sync/">elect.sync</a>.</p>
+<p><strong><code>cp.async.bulk.tensor</code> (TMA)</strong>: the instruction that actually moves data. The
+mbarrier address is embedded in the instruction; TMA hardware decrements the
+barrier on completion. See <a href="../cp_async_bulk/">cp.async.bulk (TMA)</a>.</p>
+<p><strong><code>wgmma.mma_async</code></strong>: the consumer computation that follows the <code>mbarrier.wait</code>.
+It reads from the shared memory tile that TMA just wrote. See
+<a href="../wgmma_mma_async/">wgmma.mma_async</a>.</p>
+<p><strong><code>bar.sync</code></strong>: still used for the simpler init synchronization (ensure all threads
+see the initialized barrier before any arrive). See <a href="../bar_sync/">bar.sync</a>.</p>
+<p><strong><code>setmaxnreg</code></strong>: on Hopper, producer and consumer warpgroups often call
+<code>setmaxnreg</code> to redistribute register file space between them, since TMA-issuing
+producers need fewer registers than wgmma-computing consumers. See
+<a href="../setmaxnreg/">setmaxnreg</a>.</p>
+<hr />
+<h2 id="code-snippet">Code Snippet<a class="headerlink" href="#code-snippet" title="Permanent link">&para;</a></h2>
+<p>The following illustrates a single-buffered load-then-compute cycle, the simplest
+case of the mbarrier pattern. A double-buffered version (where loads and computes
+overlap in time) extends this by maintaining two barrier objects and two tile buffers.</p>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c">// Shared memory layout</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="kp">.shared</span><span class="w"> </span><span class="kr">.align</span><span class="w"> </span><span class="m">8</span><span class="w">  </span><span class="kt">.b64</span><span class="w">  </span><span class="nv">mbar</span><span class="p">;</span><span class="w">            </span><span class="c">// mbarrier object (8 bytes)</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="kp">.shared</span><span class="w"> </span><span class="kr">.align</span><span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="kt">.b16</span><span class="w">  </span><span class="nv">tile_k</span><span class="p">[</span><span class="m">4096</span><span class="p">];</span><span class="w">    </span><span class="c">// 64×64 half-precision K tile</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c">// Register declarations</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="kr">.reg</span><span class="w"> </span><span class="kt">.pred</span><span class="w">   </span><span class="nv">%is_lead</span><span class="p">;</span><span class="w">       </span><span class="c">// true for the one elected producer thread</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="kr">.reg</span><span class="w"> </span><span class="kt">.b64</span><span class="w">    </span><span class="nv">%phase_token</span><span class="p">;</span><span class="w">   </span><span class="c">// phase token returned by arrive; passed to wait</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="kr">.reg</span><span class="w"> </span><span class="kt">.b32</span><span class="w">    </span><span class="nv">%tx_bytes</span><span class="p">;</span><span class="w">      </span><span class="c">// byte count of one tile = 64*64*2 = 8192</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="k">mov</span><span class="kt">.u32</span><span class="w">      </span><span class="nv">%tx_bytes</span><span class="o">,</span><span class="w"> </span><span class="m">8192</span><span class="p">;</span>
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="c">// Step 1: Initialization</span>
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="c">//</span>
+</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="c">// One thread initializes the barrier. `expected_count = 1` because</span>
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="c">// exactly one thread (the lead) will call arrive.expect_tx below.</span>
+</span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="c">// TMA bytes are *not* counted here; they are added dynamically by</span>
+</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="c">// arrive.expect_tx.</span>
+</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-23"><a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="k">setp</span><span class="nv">.eq.u32</span><span class="w">  </span><span class="nv">%is_lead</span><span class="o">,</span><span class="w"> </span><span class="nv">%tid.x</span><span class="o">,</span><span class="w"> </span><span class="m">0</span><span class="p">;</span>
+</span><span id="__span-7-24"><a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="err">@</span><span class="nv">%is_lead</span><span class="w">    </span><span class="nl">mbarrier.init.shared:</span><span class="err">:</span><span class="nv">cta.b64</span><span class="w"> </span><span class="p">[</span><span class="nv">mbar</span><span class="p">]</span><span class="o">,</span><span class="w"> </span><span class="m">1</span><span class="p">;</span>
+</span><span id="__span-7-25"><a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="k">bar</span><span class="nv">.sync</span><span class="w">     </span><span class="m">0</span><span class="p">;</span><span class="w">    </span><span class="c">// all threads must see the initialized barrier</span>
+</span><span id="__span-7-26"><a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>
+</span><span id="__span-7-27"><a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-28"><a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="c">// Step 2: Producer — register expected TX bytes and issue TMA load</span>
+</span><span id="__span-7-29"><a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="c">//</span>
+</span><span id="__span-7-30"><a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="c">// arrive.expect_tx does two things in one atomic operation:</span>
+</span><span id="__span-7-31"><a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="c">//   (a) decrements pending_count by 1  [fulfills the thread-arrive count]</span>
+</span><span id="__span-7-32"><a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a><span class="c">//   (b) adds tx_bytes to pending_count [TMA must decrement this upon completion]</span>
+</span><span id="__span-7-33"><a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a><span class="c">//</span>
+</span><span id="__span-7-34"><a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a><span class="c">// The returned %phase_token encodes phase 0. We will pass it to mbarrier.wait</span>
+</span><span id="__span-7-35"><a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a><span class="c">// so consumers wake up exactly when *this* tile&#39;s load is done, not a future one.</span>
+</span><span id="__span-7-36"><a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a><span class="c">//</span>
+</span><span id="__span-7-37"><a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a><span class="c">// After this line, pending_count = tx_bytes = 8192.</span>
+</span><span id="__span-7-38"><a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a><span class="c">// After TMA completes:  pending_count = 0  →  phase flips 0→1  →  wait releases.</span>
+</span><span id="__span-7-39"><a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-40"><a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a><span class="err">@</span><span class="nv">%is_lead</span><span class="w">    </span><span class="nl">mbarrier.arrive.expect_tx.shared:</span><span class="err">:</span><span class="nv">cta.b64</span><span class="w"> </span><span class="nv">%phase_token</span><span class="o">,</span><span class="w"> </span><span class="p">[</span><span class="nv">mbar</span><span class="p">]</span><span class="o">,</span><span class="w"> </span><span class="m">8192</span><span class="p">;</span>
+</span><span id="__span-7-41"><a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a>
+</span><span id="__span-7-42"><a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a><span class="c">// Broadcast phase_token from thread 0 to all threads via shared memory.</span>
+</span><span id="__span-7-43"><a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a><span class="c">// (In practice this is a shfl.sync or a shared-memory write+bar.sync;</span>
+</span><span id="__span-7-44"><a id="__codelineno-7-44" name="__codelineno-7-44" href="#__codelineno-7-44"></a><span class="c">//  omitted here for brevity.)</span>
+</span><span id="__span-7-45"><a id="__codelineno-7-45" name="__codelineno-7-45" href="#__codelineno-7-45"></a>
+</span><span id="__span-7-46"><a id="__codelineno-7-46" name="__codelineno-7-46" href="#__codelineno-7-46"></a><span class="c">// Issue the TMA copy. The `mbarrier::complete_tx::bytes` qualifier embeds</span>
+</span><span id="__span-7-47"><a id="__codelineno-7-47" name="__codelineno-7-47" href="#__codelineno-7-47"></a><span class="c">// [mbar] as the completion target: TMA hardware decrements [mbar]&#39;s</span>
+</span><span id="__span-7-48"><a id="__codelineno-7-48" name="__codelineno-7-48" href="#__codelineno-7-48"></a><span class="c">// pending_count by 8192 when the DMA write to tile_k[] finishes.</span>
+</span><span id="__span-7-49"><a id="__codelineno-7-49" name="__codelineno-7-49" href="#__codelineno-7-49"></a><span class="err">@</span><span class="nv">%is_lead</span><span class="w">    </span><span class="nl">cp.async.bulk.tensor.2d.shared:</span><span class="err">:</span><span class="nl">cluster.global.tile.mbarrier:</span><span class="err">:</span><span class="nl">complete_tx:</span><span class="err">:</span><span class="nv">bytes</span>
+</span><span id="__span-7-50"><a id="__codelineno-7-50" name="__codelineno-7-50" href="#__codelineno-7-50"></a><span class="w">                 </span><span class="p">[</span><span class="nv">tile_k</span><span class="p">]</span><span class="o">,</span><span class="w">              </span><span class="c">// destination in shared memory</span>
+</span><span id="__span-7-51"><a id="__codelineno-7-51" name="__codelineno-7-51" href="#__codelineno-7-51"></a><span class="w">                 </span><span class="p">[</span><span class="nv">%tma_k_desc</span><span class="o">,</span><span class="w"> </span><span class="p">{</span><span class="nv">%row</span><span class="o">,</span><span class="w"> </span><span class="m">0</span><span class="p">}]</span><span class="o">,</span><span class="w">  </span><span class="c">// TMA descriptor + tile coordinates</span>
+</span><span id="__span-7-52"><a id="__codelineno-7-52" name="__codelineno-7-52" href="#__codelineno-7-52"></a><span class="w">                 </span><span class="p">[</span><span class="nv">mbar</span><span class="p">]</span><span class="o">,</span><span class="w">               </span><span class="c">// barrier to signal on completion</span>
+</span><span id="__span-7-53"><a id="__codelineno-7-53" name="__codelineno-7-53" href="#__codelineno-7-53"></a><span class="w">                 </span><span class="m">8192</span><span class="p">;</span><span class="w">                 </span><span class="c">// byte count (must match arrive.expect_tx)</span>
+</span><span id="__span-7-54"><a id="__codelineno-7-54" name="__codelineno-7-54" href="#__codelineno-7-54"></a>
+</span><span id="__span-7-55"><a id="__codelineno-7-55" name="__codelineno-7-55" href="#__codelineno-7-55"></a><span class="c">// The lead thread is now free. Neither it nor any other thread blocks here.</span>
+</span><span id="__span-7-56"><a id="__codelineno-7-56" name="__codelineno-7-56" href="#__codelineno-7-56"></a><span class="c">// TMA operates independently on the SM&#39;s DMA engine.</span>
+</span><span id="__span-7-57"><a id="__codelineno-7-57" name="__codelineno-7-57" href="#__codelineno-7-57"></a>
+</span><span id="__span-7-58"><a id="__codelineno-7-58" name="__codelineno-7-58" href="#__codelineno-7-58"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-59"><a id="__codelineno-7-59" name="__codelineno-7-59" href="#__codelineno-7-59"></a><span class="c">// Step 3: Consumer — wait for TMA to complete</span>
+</span><span id="__span-7-60"><a id="__codelineno-7-60" name="__codelineno-7-60" href="#__codelineno-7-60"></a><span class="c">//</span>
+</span><span id="__span-7-61"><a id="__codelineno-7-61" name="__codelineno-7-61" href="#__codelineno-7-61"></a><span class="c">// All threads (including the lead) call mbarrier.wait. They spin here</span>
+</span><span id="__span-7-62"><a id="__codelineno-7-62" name="__codelineno-7-62" href="#__codelineno-7-62"></a><span class="c">// until TMA signals completion by decrementing pending_count to 0,</span>
+</span><span id="__span-7-63"><a id="__codelineno-7-63" name="__codelineno-7-63" href="#__codelineno-7-63"></a><span class="c">// which flips the barrier phase from 0 to 1.</span>
+</span><span id="__span-7-64"><a id="__codelineno-7-64" name="__codelineno-7-64" href="#__codelineno-7-64"></a><span class="c">//</span>
+</span><span id="__span-7-65"><a id="__codelineno-7-65" name="__codelineno-7-65" href="#__codelineno-7-65"></a><span class="c">// mbarrier.wait returns when the phase encoded in %phase_token (phase 0)</span>
+</span><span id="__span-7-66"><a id="__codelineno-7-66" name="__codelineno-7-66" href="#__codelineno-7-66"></a><span class="c">// is no longer the current phase — i.e., when phase 0 has *completed*.</span>
+</span><span id="__span-7-67"><a id="__codelineno-7-67" name="__codelineno-7-67" href="#__codelineno-7-67"></a><span class="c">//</span>
+</span><span id="__span-7-68"><a id="__codelineno-7-68" name="__codelineno-7-68" href="#__codelineno-7-68"></a><span class="c">// At this point tile_k[] is fully written and coherent for all threads.</span>
+</span><span id="__span-7-69"><a id="__codelineno-7-69" name="__codelineno-7-69" href="#__codelineno-7-69"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-70"><a id="__codelineno-7-70" name="__codelineno-7-70" href="#__codelineno-7-70"></a><span class="nl">mbarrier.wait.shared:</span><span class="err">:</span><span class="nv">cta.b64</span><span class="w">  </span><span class="p">[</span><span class="nv">mbar</span><span class="p">]</span><span class="o">,</span><span class="w"> </span><span class="nv">%phase_token</span><span class="p">;</span>
+</span><span id="__span-7-71"><a id="__codelineno-7-71" name="__codelineno-7-71" href="#__codelineno-7-71"></a>
+</span><span id="__span-7-72"><a id="__codelineno-7-72" name="__codelineno-7-72" href="#__codelineno-7-72"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-73"><a id="__codelineno-7-73" name="__codelineno-7-73" href="#__codelineno-7-73"></a><span class="c">// Step 4: Compute — the tile is ready</span>
+</span><span id="__span-7-74"><a id="__codelineno-7-74" name="__codelineno-7-74" href="#__codelineno-7-74"></a><span class="c">//</span>
+</span><span id="__span-7-75"><a id="__codelineno-7-75" name="__codelineno-7-75" href="#__codelineno-7-75"></a><span class="c">// The barrier has now reset internally:</span>
+</span><span id="__span-7-76"><a id="__codelineno-7-76" name="__codelineno-7-76" href="#__codelineno-7-76"></a><span class="c">//   pending_count = 1 (ready for the next arrive.expect_tx)</span>
+</span><span id="__span-7-77"><a id="__codelineno-7-77" name="__codelineno-7-77" href="#__codelineno-7-77"></a><span class="c">//   phase         = 1 (the next wait must use a token encoding phase 1)</span>
+</span><span id="__span-7-78"><a id="__codelineno-7-78" name="__codelineno-7-78" href="#__codelineno-7-78"></a><span class="c">//</span>
+</span><span id="__span-7-79"><a id="__codelineno-7-79" name="__codelineno-7-79" href="#__codelineno-7-79"></a><span class="c">// wgmma reads tile_k[] from shared memory via a descriptor.</span>
+</span><span id="__span-7-80"><a id="__codelineno-7-80" name="__codelineno-7-80" href="#__codelineno-7-80"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-81"><a id="__codelineno-7-81" name="__codelineno-7-81" href="#__codelineno-7-81"></a><span class="c">// wgmma.mma_async.sync.aligned.m64n128k16.f32.f16.f16</span>
+</span><span id="__span-7-82"><a id="__codelineno-7-82" name="__codelineno-7-82" href="#__codelineno-7-82"></a><span class="c">//     {%acc0, ..., %acc7},   // accumulator registers (distributed across warpgroup)</span>
+</span><span id="__span-7-83"><a id="__codelineno-7-83" name="__codelineno-7-83" href="#__codelineno-7-83"></a><span class="c">//     [%smem_a_desc],        // A tile (Q) from shared memory</span>
+</span><span id="__span-7-84"><a id="__codelineno-7-84" name="__codelineno-7-84" href="#__codelineno-7-84"></a><span class="c">//     [%smem_b_desc],        // B tile (K) — the tile we just loaded into tile_k[]</span>
+</span><span id="__span-7-85"><a id="__codelineno-7-85" name="__codelineno-7-85" href="#__codelineno-7-85"></a><span class="c">//     1, 1, 1;               // scale A, scale B, scale accum</span>
+</span><span id="__span-7-86"><a id="__codelineno-7-86" name="__codelineno-7-86" href="#__codelineno-7-86"></a>
+</span><span id="__span-7-87"><a id="__codelineno-7-87" name="__codelineno-7-87" href="#__codelineno-7-87"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-88"><a id="__codelineno-7-88" name="__codelineno-7-88" href="#__codelineno-7-88"></a><span class="c">// Next iteration:</span>
+</span><span id="__span-7-89"><a id="__codelineno-7-89" name="__codelineno-7-89" href="#__codelineno-7-89"></a><span class="c">// Re-issue arrive.expect_tx (lead thread), get a new %phase_token</span>
+</span><span id="__span-7-90"><a id="__codelineno-7-90" name="__codelineno-7-90" href="#__codelineno-7-90"></a><span class="c">// (which now encodes phase 1), issue next TMA, wait with the new token.</span>
+</span><span id="__span-7-91"><a id="__codelineno-7-91" name="__codelineno-7-91" href="#__codelineno-7-91"></a><span class="c">// The phase alternates automatically; no re-init needed.</span>
+</span><span id="__span-7-92"><a id="__codelineno-7-92" name="__codelineno-7-92" href="#__codelineno-7-92"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span></code></pre></div>
+<p>The critical insight the snippet illustrates: <strong>the gap between the TMA issue (step 2)
+and <code>mbarrier.wait</code> (step 3) is where double-buffering lives</strong>. In a real pipelined
+kernel, the consumer is computing on the <em>previous</em> tile during that gap, and only
+calls <code>mbarrier.wait</code> on the <em>next</em> barrier right before it needs the new tile.
+The <code>cp.async.bulk</code> issue and the <code>wgmma</code> compute overlap in time.</p>
+<hr />
+<h2 id="faq">FAQ<a class="headerlink" href="#faq" title="Permanent link">&para;</a></h2>
+<p><strong>1. What's the difference between <code>mbarrier</code> and <code>bar.sync</code>?</strong></p>
+<p><code>bar.sync</code> is a thread-counting barrier: it blocks all participating threads until
+a specified number of threads call it, then releases them all. It has no concept of
+async hardware completions. <code>mbarrier</code> extends this in two ways: (a) it lives in
+shared memory so you can have multiple independent barriers per CTA, and (b) it can
+receive completion tokens from hardware async engines (TMA, wgmma) in addition to
+thread arrivals. This makes it the only mechanism that can synchronize a thread with
+a TMA DMA transfer.</p>
+<p><strong>2. What is the "phase" and why does it exist?</strong></p>
+<p>The phase is a single bit that flips each time the barrier completes a round. Without
+it, consider a fast consumer that finishes computing and loops back to call <code>mbarrier.wait</code>
+on the same barrier object before the producer has re-issued the next TMA. The barrier
+has already reset and has a fresh <code>pending_count</code>. Without the phase, the consumer would
+immediately see the barrier as "not yet complete" — but on the <em>next</em> completion it would
+wake up, having waited for the wrong tile. The phase makes each completion event distinct:
+the consumer passes the token encoding phase 0, and only a phase-0 completion will wake it,
+not a phase-1 completion from a future iteration.</p>
+<p><strong>3. How many tokens do I initialize the barrier with?</strong></p>
+<p>The init count is the number of <strong>thread arrives</strong> expected per phase. TMA bytes are
+<em>not</em> part of the init count — they are added dynamically via <code>arrive.expect_tx</code>. In the
+common TMA-only pattern where one thread calls <code>arrive.expect_tx</code>, the init count is 1.
+If your producer warpgroup has 128 threads all calling <code>arrive.expect_tx</code>, the init count
+is 128. Getting this wrong causes either a permanent hang (count never reaches 0) or a
+spurious release (count reaches 0 before TMA finishes).</p>
+<p><strong>4. Why must I capture the phase token before the barrier might complete?</strong></p>
+<p><code>mbarrier.arrive</code> (and <code>arrive.expect_tx</code>) returns the phase that was active at the
+moment of the atomic arrive. If you are the last thread to arrive, the barrier completes
+<em>as part of your arrive call</em> — the phase has already flipped by the time you read the
+return value. This is fine: the return value correctly encodes the phase that just completed,
+which is exactly what you want to pass to <code>mbarrier.wait</code>. The danger is calling a second
+<code>mbarrier.arrive</code> after the phase has flipped and using the old token — you would then wait
+on the next phase, not this one.</p>
+<p><strong>5. Can I avoid re-initializing the barrier each iteration?</strong></p>
+<p>Yes — and you should. The phase mechanism is specifically designed for reuse. After
+completion, the barrier resets its <code>pending_count</code> and flips its phase automatically.
+The next <code>arrive.expect_tx</code> call will return a token encoding the new phase, and
+<code>mbarrier.wait</code> with that token will wait on the new completion. Re-calling <code>mbarrier.init</code>
+inside a loop is both unnecessary and a race condition (other threads may be mid-wait).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "content.code.annotate", "content.code.copy", "search.suggest", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

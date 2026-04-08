@@ -1,0 +1,2083 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A deep reference for PTX instructions on Ampere, Hopper, and Blackwell GPUs, grounded in LLM training and inference use cases.
+">
+      
+      
+      
+      
+        <link rel="prev" href="../mbarrier/">
+      
+      
+        <link rel="next" href="../vote_sync/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>shfl.sync - PTX Reference for LLM Kernels</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#shflsync" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="PTX Reference for LLM Kernels" class="md-header__button md-logo" aria-label="PTX Reference for LLM Kernels" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PTX Reference for LLM Kernels
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              shfl.sync
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../cp_async/" class="md-tabs__link">
+          
+  
+  
+  Commands
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="PTX Reference for LLM Kernels" class="md-nav__button md-logo" aria-label="PTX Reference for LLM Kernels" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    PTX Reference for LLM Kernels
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Commands
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Async Memory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Async Memory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cp_async/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cp.async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cp_async_bulk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cp.async.bulk (TMA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tensor Core MMA
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tensor Core MMA
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mma_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mma.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wgmma_mma_async/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    wgmma.mma_async
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ldmatrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ldmatrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Barriers & Pipelining
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Barriers & Pipelining
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bar_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bar.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mbarrier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mbarrier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Warp-Level Ops
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Warp-Level Ops
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    shfl.sync
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    shfl.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#virtual-machine-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Virtual Machine Model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Virtual Machine Model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lanes-and-the-warp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lanes and the warp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#instruction-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instruction syntax
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-four-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The four modes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The four modes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#idx-read-from-an-arbitrary-lane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        idx — read from an arbitrary lane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#up-read-from-a-lower-numbered-lane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        up — read from a lower-numbered lane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#down-read-from-a-higher-numbered-lane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        down — read from a higher-numbered lane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bfly-xor-lane-index-butterfly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bfly — XOR lane index (butterfly)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#predicate-output-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Predicate output (optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sync-guarantee" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sync guarantee
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#motivating-use-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivating Use Cases
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Motivating Use Cases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#softmax-warp-level-max-and-sum-reduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Softmax: warp-level max and sum reduction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#all-reduce-within-a-warp-for-gradient-accumulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        All-reduce within a warp for gradient accumulation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#warp-level-prefix-sum-for-work-scheduling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warp-level prefix sum for work scheduling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#broadcast-from-lane-0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Broadcast from lane 0
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-commands-and-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Related Commands and Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Snippet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FAQ
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vote_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vote.sync / match.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../elect_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    elect.sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Load/Store Cache Hints
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Load/Store Cache Hints
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ld_global_cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ld.global cache modifiers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hopper-Specific Control
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hopper-Specific Control
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setmaxnreg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    setmaxnreg
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../griddepcontrol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    griddepcontrol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atomics
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Atomics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atom_global/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    atom.global
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#virtual-machine-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Virtual Machine Model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Virtual Machine Model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lanes-and-the-warp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lanes and the warp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#instruction-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instruction syntax
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-four-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The four modes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The four modes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#idx-read-from-an-arbitrary-lane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        idx — read from an arbitrary lane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#up-read-from-a-lower-numbered-lane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        up — read from a lower-numbered lane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#down-read-from-a-higher-numbered-lane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        down — read from a higher-numbered lane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bfly-xor-lane-index-butterfly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bfly — XOR lane index (butterfly)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#predicate-output-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Predicate output (optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sync-guarantee" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sync guarantee
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#motivating-use-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivating Use Cases
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Motivating Use Cases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#softmax-warp-level-max-and-sum-reduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Softmax: warp-level max and sum reduction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#all-reduce-within-a-warp-for-gradient-accumulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        All-reduce within a warp for gradient accumulation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#warp-level-prefix-sum-for-work-scheduling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warp-level prefix sum for work scheduling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#broadcast-from-lane-0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Broadcast from lane 0
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-commands-and-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Related Commands and Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Snippet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FAQ
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="shflsync">shfl.sync<a class="headerlink" href="#shflsync" title="Permanent link">&para;</a></h1>
+<p><strong>Introduced in</strong>: Volta (SM 7.0) for the <code>.sync</code> form (the earlier <code>shfl</code> without
+a mask argument was deprecated at Volta and removed at Ampere). Available on all
+later architectures.</p>
+<p><code>shfl.sync</code> reads a 32-bit register value from any other lane (thread) in the same
+warp, identified by lane index. Four variants address which lane is the source: <code>idx</code>
+(arbitrary lane), <code>up</code> (relative to current lane, clamped), <code>down</code> (relative, clamped),
+and <code>bfly</code> (XOR of lane index — the butterfly pattern). It is the primitive building
+block for warp reductions, prefix scans, and broadcasts — all without touching shared
+memory or issuing any load/store instructions.</p>
+<hr />
+<h2 id="virtual-machine-model">Virtual Machine Model<a class="headerlink" href="#virtual-machine-model" title="Permanent link">&para;</a></h2>
+<h3 id="lanes-and-the-warp">Lanes and the warp<a class="headerlink" href="#lanes-and-the-warp" title="Permanent link">&para;</a></h3>
+<p>A warp has 32 threads, numbered lane 0 through lane 31. Each lane has an independent
+register file. <code>shfl.sync</code> reads a register from a source lane and writes the result
+to a destination register in the calling lane. The source and destination may be in
+different lanes.</p>
+<p><strong>No memory is involved.</strong> The transfer happens entirely within the SM's register
+file routing network. This makes <code>shfl.sync</code> the fastest possible inter-thread
+communication within a warp.</p>
+<h3 id="instruction-syntax">Instruction syntax<a class="headerlink" href="#instruction-syntax" title="Permanent link">&para;</a></h3>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">shfl</span><span class="nv">.sync.mode.b32</span><span class="w">  </span><span class="nv">dst</span><span class="o">,</span><span class="w"> </span><span class="nv">src</span><span class="o">,</span><span class="w"> </span><span class="nv">sel</span><span class="o">,</span><span class="w"> </span><span class="nv">clamp_seg</span><span class="o">,</span><span class="w"> </span><span class="nv">membermask</span><span class="p">;</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dst</code></td>
+<td>Destination register (in the calling thread) that receives the source lane's value</td>
+</tr>
+<tr>
+<td><code>src</code></td>
+<td>Source register (from the <strong>target</strong> lane's register file)</td>
+</tr>
+<tr>
+<td><code>sel</code></td>
+<td>Selection operand; meaning depends on <code>mode</code></td>
+</tr>
+<tr>
+<td><code>clamp_seg</code></td>
+<td>Upper half: segment size for <code>up</code>/<code>down</code>; lower half: clamp value. For full-warp ops: <code>0x1f</code> (clamp = 31, segment = 0)</td>
+</tr>
+<tr>
+<td><code>membermask</code></td>
+<td>32-bit mask of which lanes participate. All masked lanes must execute the instruction together. Typically <code>0xffffffff</code> for a full warp.</td>
+</tr>
+</tbody>
+</table>
+<p><code>shfl.sync</code> is <code>.b32</code> only — it transfers exactly 32 bits. For 64-bit values (e.g.
+<code>f64</code> or <code>b64</code>), issue two separate <code>shfl.sync</code> instructions on the low and high 32
+bits.</p>
+<h3 id="the-four-modes">The four modes<a class="headerlink" href="#the-four-modes" title="Permanent link">&para;</a></h3>
+<h4 id="idx-read-from-an-arbitrary-lane"><code>idx</code> — read from an arbitrary lane<a class="headerlink" href="#idx-read-from-an-arbitrary-lane" title="Permanent link">&para;</a></h4>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">shfl</span><span class="nv">.sync.idx.b32</span><span class="w">  </span><span class="nv">dst</span><span class="o">,</span><span class="w"> </span><span class="nv">src</span><span class="o">,</span><span class="w"> </span><span class="nv">lane_idx</span><span class="o">,</span><span class="w"> </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="nv">membermask</span><span class="p">;</span>
+</span></code></pre></div>
+<p>Every participating lane reads from lane number <code>lane_idx</code>. Used for broadcasts
+(all lanes reading from lane 0) and gather operations.</p>
+<p><strong>Source lane</strong>: <code>lane_idx &amp; 0x1f</code> (masked to 5 bits).</p>
+<h4 id="up-read-from-a-lower-numbered-lane"><code>up</code> — read from a lower-numbered lane<a class="headerlink" href="#up-read-from-a-lower-numbered-lane" title="Permanent link">&para;</a></h4>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">shfl</span><span class="nv">.sync.up.b32</span><span class="w">  </span><span class="nv">dst</span><span class="o">,</span><span class="w"> </span><span class="nv">src</span><span class="o">,</span><span class="w"> </span><span class="nv">delta</span><span class="o">,</span><span class="w"> </span><span class="nv">clamp</span><span class="o">,</span><span class="w"> </span><span class="nv">membermask</span><span class="p">;</span>
+</span></code></pre></div>
+<p>Each lane reads from lane <code>max(current_lane - delta, first_lane_in_segment)</code>.
+Used for prefix scans (each lane needs the result from the lane below it).</p>
+<p><strong>Source lane</strong>: <code>current_lane - delta</code>, clamped to <code>clamp</code> (typically <code>0</code>).</p>
+<h4 id="down-read-from-a-higher-numbered-lane"><code>down</code> — read from a higher-numbered lane<a class="headerlink" href="#down-read-from-a-higher-numbered-lane" title="Permanent link">&para;</a></h4>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">shfl</span><span class="nv">.sync.down.b32</span><span class="w">  </span><span class="nv">dst</span><span class="o">,</span><span class="w"> </span><span class="nv">src</span><span class="o">,</span><span class="w"> </span><span class="nv">delta</span><span class="o">,</span><span class="w"> </span><span class="nv">clamp</span><span class="o">,</span><span class="w"> </span><span class="nv">membermask</span><span class="p">;</span>
+</span></code></pre></div>
+<p>Each lane reads from lane <code>min(current_lane + delta, last_lane_in_segment)</code>.
+Symmetric to <code>up</code>; used in suffix scans.</p>
+<p><strong>Source lane</strong>: <code>current_lane + delta</code>, clamped to <code>clamp</code> (typically <code>31</code>).</p>
+<h4 id="bfly-xor-lane-index-butterfly"><code>bfly</code> — XOR lane index (butterfly)<a class="headerlink" href="#bfly-xor-lane-index-butterfly" title="Permanent link">&para;</a></h4>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">dst</span><span class="o">,</span><span class="w"> </span><span class="nv">src</span><span class="o">,</span><span class="w"> </span><span class="k">xor</span><span class="nv">_mask</span><span class="o">,</span><span class="w"> </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="nv">membermask</span><span class="p">;</span>
+</span></code></pre></div>
+<p>Each lane reads from lane <code>current_lane XOR xor_mask</code>. This is the key instruction
+for butterfly reduction trees: with <code>xor_mask = 16, 8, 4, 2, 1</code> in five successive
+calls, every pair of lanes exchanges values at each "stage" of a tree reduction.</p>
+<p><strong>Source lane</strong>: <code>current_lane ^ xor_mask</code>.</p>
+<h3 id="predicate-output-optional">Predicate output (optional)<a class="headerlink" href="#predicate-output-optional" title="Permanent link">&para;</a></h3>
+<p>A second output operand <code>dst_p</code> can be declared to receive a predicate indicating
+whether the source lane was in-bounds (i.e., whether the shuffle actually reached
+a valid lane). This is useful with <code>up</code>/<code>down</code> when lanes at the boundary read from
+themselves rather than a neighbor:</p>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">shfl</span><span class="nv">.sync.up.b32</span><span class="w">  </span><span class="nv">dst</span><span class="err">|</span><span class="nv">dst_p</span><span class="o">,</span><span class="w"> </span><span class="nv">src</span><span class="o">,</span><span class="w"> </span><span class="nv">delta</span><span class="o">,</span><span class="w"> </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span></code></pre></div>
+<h3 id="sync-guarantee">Sync guarantee<a class="headerlink" href="#sync-guarantee" title="Permanent link">&para;</a></h3>
+<p>The <code>.sync</code> suffix means: before any lane reads a source register, all lanes in
+<code>membermask</code> must have reached this instruction. This prevents a fast lane from
+reading stale data from a lane that hasn't yet written its source register.</p>
+<hr />
+<h2 id="motivating-use-cases">Motivating Use Cases<a class="headerlink" href="#motivating-use-cases" title="Permanent link">&para;</a></h2>
+<h3 id="softmax-warp-level-max-and-sum-reduction">Softmax: warp-level max and sum reduction<a class="headerlink" href="#softmax-warp-level-max-and-sum-reduction" title="Permanent link">&para;</a></h3>
+<p>The softmax computation over a row of attention scores requires two warp reductions:
+first a <strong>max</strong> (for numerical stability), then a <strong>sum</strong> (for normalization). Both
+can be done with <code>shfl.sync.bfly</code> in 5 steps (log₂(32)), without touching shared
+memory.</p>
+<p>On Hopper, this is the heart of the online softmax in FlashAttention: as each K tile
+completes its <code>wgmma</code> computation, each thread holds a fragment of the 64×128 score
+tile. A warp reduction across the N dimension gives each thread the row-wise max and
+sum it needs to rescale the accumulators.</p>
+<h3 id="all-reduce-within-a-warp-for-gradient-accumulation">All-reduce within a warp for gradient accumulation<a class="headerlink" href="#all-reduce-within-a-warp-for-gradient-accumulation" title="Permanent link">&para;</a></h3>
+<p>In a backward-pass kernel where each thread computes a partial gradient and all
+threads need the full sum, <code>shfl.bfly</code> gives the all-reduce in 5 steps — vastly
+cheaper than writing to shared memory and doing a <code>bar.sync</code>.</p>
+<h3 id="warp-level-prefix-sum-for-work-scheduling">Warp-level prefix sum for work scheduling<a class="headerlink" href="#warp-level-prefix-sum-for-work-scheduling" title="Permanent link">&para;</a></h3>
+<p>In a sparse attention kernel that skips zero-valued blocks, a <code>shfl.sync.up</code>-based
+prefix scan across the warp tells each lane how many blocks its "branch" is
+responsible for — used to partition work without per-thread global atomics.</p>
+<h3 id="broadcast-from-lane-0">Broadcast from lane 0<a class="headerlink" href="#broadcast-from-lane-0" title="Permanent link">&para;</a></h3>
+<p>When one thread computes a scalar result (e.g. the denominator in softmax) that all
+other threads need, <code>shfl.sync.idx</code> with <code>lane_idx = 0</code> broadcasts it to all lanes
+in a single instruction.</p>
+<hr />
+<h2 id="related-commands-and-flow">Related Commands and Flow<a class="headerlink" href="#related-commands-and-flow" title="Permanent link">&para;</a></h2>
+<p><code>shfl.sync</code> handles the intra-warp level of a reduction. Real kernels typically
+compose it with instructions at coarser granularity:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Thread-local accumulation
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>        │
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>        ▼
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>shfl.sync.bfly  (5 rounds → warp-level result on lane 0)
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>        │
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  ┌─────┴──────────────────┐
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  │ Result needed only      │ Result needed by all warps in CTA
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  │ within this warp?       │
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  ▼                         ▼
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  Done                  lane 0 writes to shared memory
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>                             │
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>                         bar.sync  (all warps done writing)
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>                             │
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>                        one warp does final shfl.sync reduction
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>                        across the per-warp values in smem
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>                             │
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>                         atom.global.add  (if result needed across CTAs)
+</span></code></pre></div>
+<p><strong><a href="../vote_sync/"><code>vote.sync</code></a></strong>: complement to <code>shfl.sync</code> for predicate-valued
+data — <code>vote.ballot_sync</code> is the warp-reduce for booleans.</p>
+<p><strong><a href="../bar_sync/"><code>bar.sync</code></a></strong>: required when the warp-reduce result in lane 0 needs
+to be shared across warps via shared memory.</p>
+<p><strong><a href="../atom_global/"><code>atom.global</code></a></strong>: handles the cross-CTA level when the total
+across all warps and CTAs is needed (e.g. global gradient accumulation).</p>
+<p><strong><a href="../mma_sync/"><code>mma.sync</code></a> / <a href="../wgmma_mma_async/"><code>wgmma.mma_async</code></a></strong>: the
+instructions that produce the per-thread values that <code>shfl.sync</code> reduces. In FA3,
+the online softmax warp-reduce over <code>wgmma</code> accumulators is one of the most
+performance-critical uses of <code>shfl.sync</code>.</p>
+<hr />
+<h2 id="code-snippet">Code Snippet<a class="headerlink" href="#code-snippet" title="Permanent link">&para;</a></h2>
+<p>The following shows a warp-level max-then-sum reduction, the exact pattern used in
+FlashAttention's online softmax. Each thread enters with a local value <code>%local_max</code>
+or <code>%local_sum</code>; all threads exit with the warp-wide result.</p>
+<div class="language-ptx highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c">// Warp-level maximum reduction using butterfly shuffle</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c">//</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c">// Context: each of the 32 lanes holds one element of a row of</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c">// attention scores (post-wgmma). We need the row-maximum for</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c">// the numerical stability shift: scores -= max(scores).</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="kr">.reg</span><span class="w"> </span><span class="kt">.f32</span><span class="w">  </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c">// ... %val is initialized to this thread&#39;s local score fragment</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c">// Round 1: each lane exchanges with the lane XOR&#39;d by 16.</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c">// After this round, each lane holds max(lane, lane^16).</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">%other</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="m">16</span><span class="o">,</span><span class="w"> </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="k">max</span><span class="kt">.f32</span><span class="w">             </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="c">// Round 2: XOR by 8. Each lane now holds the max of 4 lanes.</span>
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">%other</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="m">8</span><span class="o">,</span><span class="w"> </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="k">max</span><span class="kt">.f32</span><span class="w">             </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>
+</span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="c">// Round 3: XOR by 4. Max of 8 lanes.</span>
+</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">%other</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="m">4</span><span class="o">,</span><span class="w"> </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="k">max</span><span class="kt">.f32</span><span class="w">             </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-23"><a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>
+</span><span id="__span-7-24"><a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="c">// Round 4: XOR by 2. Max of 16 lanes.</span>
+</span><span id="__span-7-25"><a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">%other</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="m">2</span><span class="o">,</span><span class="w"> </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span><span id="__span-7-26"><a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a><span class="k">max</span><span class="kt">.f32</span><span class="w">             </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-27"><a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>
+</span><span id="__span-7-28"><a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="c">// Round 5: XOR by 1. Max of all 32 lanes.</span>
+</span><span id="__span-7-29"><a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">%other</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="m">1</span><span class="o">,</span><span class="w"> </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span><span id="__span-7-30"><a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="k">max</span><span class="kt">.f32</span><span class="w">             </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-31"><a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>
+</span><span id="__span-7-32"><a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a><span class="c">// All 32 lanes now hold the warp-wide maximum in %val.</span>
+</span><span id="__span-7-33"><a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a><span class="c">// This is the key property of butterfly reduction: every lane</span>
+</span><span id="__span-7-34"><a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a><span class="c">// gets the final result, not just lane 0.</span>
+</span><span id="__span-7-35"><a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a><span class="c">// No shared memory write, no bar.sync — ~5 cycles total.</span>
+</span><span id="__span-7-36"><a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>
+</span><span id="__span-7-37"><a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-38"><a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a><span class="c">// Apply the stability shift and compute exp() for sum reduction.</span>
+</span><span id="__span-7-39"><a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a><span class="c">//</span>
+</span><span id="__span-7-40"><a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a><span class="c">// Each lane subtracts the row max and exponentiates its local score.</span>
+</span><span id="__span-7-41"><a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a><span class="c">// This is the numerically stable softmax transformation.</span>
+</span><span id="__span-7-42"><a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-43"><a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a><span class="k">sub</span><span class="kt">.f32</span><span class="w">   </span><span class="nv">%score</span><span class="o">,</span><span class="w"> </span><span class="nv">%score</span><span class="o">,</span><span class="w"> </span><span class="nv">%val</span><span class="p">;</span><span class="w">   </span><span class="c">// score -= row_max</span>
+</span><span id="__span-7-44"><a id="__codelineno-7-44" name="__codelineno-7-44" href="#__codelineno-7-44"></a><span class="k">ex2</span><span class="nv">.approx.f32</span><span class="w">  </span><span class="nv">%exp_score</span><span class="o">,</span><span class="w"> </span><span class="nv">%score</span><span class="p">;</span><span class="w">  </span><span class="c">// exp2(score * log2(e)) ≈ exp(score)</span>
+</span><span id="__span-7-45"><a id="__codelineno-7-45" name="__codelineno-7-45" href="#__codelineno-7-45"></a><span class="w">                                      </span><span class="c">// PTX uses ex2 (base-2 exp); multiply</span>
+</span><span id="__span-7-46"><a id="__codelineno-7-46" name="__codelineno-7-46" href="#__codelineno-7-46"></a><span class="w">                                      </span><span class="c">// score by log2(e) beforehand for exp.</span>
+</span><span id="__span-7-47"><a id="__codelineno-7-47" name="__codelineno-7-47" href="#__codelineno-7-47"></a>
+</span><span id="__span-7-48"><a id="__codelineno-7-48" name="__codelineno-7-48" href="#__codelineno-7-48"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-49"><a id="__codelineno-7-49" name="__codelineno-7-49" href="#__codelineno-7-49"></a><span class="c">// Sum reduction: identical butterfly pattern, using add instead of max.</span>
+</span><span id="__span-7-50"><a id="__codelineno-7-50" name="__codelineno-7-50" href="#__codelineno-7-50"></a><span class="c">//</span>
+</span><span id="__span-7-51"><a id="__codelineno-7-51" name="__codelineno-7-51" href="#__codelineno-7-51"></a><span class="c">// Each lane enters with %exp_score; all lanes exit with the warp sum.</span>
+</span><span id="__span-7-52"><a id="__codelineno-7-52" name="__codelineno-7-52" href="#__codelineno-7-52"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-53"><a id="__codelineno-7-53" name="__codelineno-7-53" href="#__codelineno-7-53"></a><span class="k">mov</span><span class="kt">.f32</span><span class="w">   </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%exp_score</span><span class="p">;</span>
+</span><span id="__span-7-54"><a id="__codelineno-7-54" name="__codelineno-7-54" href="#__codelineno-7-54"></a>
+</span><span id="__span-7-55"><a id="__codelineno-7-55" name="__codelineno-7-55" href="#__codelineno-7-55"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">%other</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="m">16</span><span class="o">,</span><span class="w"> </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span><span id="__span-7-56"><a id="__codelineno-7-56" name="__codelineno-7-56" href="#__codelineno-7-56"></a><span class="k">add</span><span class="kt">.f32</span><span class="w">             </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-57"><a id="__codelineno-7-57" name="__codelineno-7-57" href="#__codelineno-7-57"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">%other</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="m">8</span><span class="o">,</span><span class="w">  </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span><span id="__span-7-58"><a id="__codelineno-7-58" name="__codelineno-7-58" href="#__codelineno-7-58"></a><span class="k">add</span><span class="kt">.f32</span><span class="w">             </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-59"><a id="__codelineno-7-59" name="__codelineno-7-59" href="#__codelineno-7-59"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">%other</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="m">4</span><span class="o">,</span><span class="w">  </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span><span id="__span-7-60"><a id="__codelineno-7-60" name="__codelineno-7-60" href="#__codelineno-7-60"></a><span class="k">add</span><span class="kt">.f32</span><span class="w">             </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-61"><a id="__codelineno-7-61" name="__codelineno-7-61" href="#__codelineno-7-61"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">%other</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="m">2</span><span class="o">,</span><span class="w">  </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span><span id="__span-7-62"><a id="__codelineno-7-62" name="__codelineno-7-62" href="#__codelineno-7-62"></a><span class="k">add</span><span class="kt">.f32</span><span class="w">             </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-63"><a id="__codelineno-7-63" name="__codelineno-7-63" href="#__codelineno-7-63"></a><span class="k">shfl</span><span class="nv">.sync.bfly.b32</span><span class="w">  </span><span class="nv">%other</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="m">1</span><span class="o">,</span><span class="w">  </span><span class="m">0x1f</span><span class="o">,</span><span class="w"> </span><span class="m">0xffffffff</span><span class="p">;</span>
+</span><span id="__span-7-64"><a id="__codelineno-7-64" name="__codelineno-7-64" href="#__codelineno-7-64"></a><span class="k">add</span><span class="kt">.f32</span><span class="w">             </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%other</span><span class="p">;</span>
+</span><span id="__span-7-65"><a id="__codelineno-7-65" name="__codelineno-7-65" href="#__codelineno-7-65"></a>
+</span><span id="__span-7-66"><a id="__codelineno-7-66" name="__codelineno-7-66" href="#__codelineno-7-66"></a><span class="c">// All lanes now hold the warp-wide sum of exp(scores) in %sum.</span>
+</span><span id="__span-7-67"><a id="__codelineno-7-67" name="__codelineno-7-67" href="#__codelineno-7-67"></a>
+</span><span id="__span-7-68"><a id="__codelineno-7-68" name="__codelineno-7-68" href="#__codelineno-7-68"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-69"><a id="__codelineno-7-69" name="__codelineno-7-69" href="#__codelineno-7-69"></a><span class="c">// Normalize to get softmax output.</span>
+</span><span id="__span-7-70"><a id="__codelineno-7-70" name="__codelineno-7-70" href="#__codelineno-7-70"></a><span class="c">//</span>
+</span><span id="__span-7-71"><a id="__codelineno-7-71" name="__codelineno-7-71" href="#__codelineno-7-71"></a><span class="c">// Each lane divides its exp(score) by the warp-wide sum.</span>
+</span><span id="__span-7-72"><a id="__codelineno-7-72" name="__codelineno-7-72" href="#__codelineno-7-72"></a><span class="c">// rcp.approx gives a fast reciprocal; full division would use div.f32.</span>
+</span><span id="__span-7-73"><a id="__codelineno-7-73" name="__codelineno-7-73" href="#__codelineno-7-73"></a><span class="c">// ─────────────────────────────────────────────────────────────────</span>
+</span><span id="__span-7-74"><a id="__codelineno-7-74" name="__codelineno-7-74" href="#__codelineno-7-74"></a><span class="k">rcp</span><span class="nv">.approx.f32</span><span class="w">  </span><span class="nv">%inv_sum</span><span class="o">,</span><span class="w"> </span><span class="nv">%sum</span><span class="p">;</span>
+</span><span id="__span-7-75"><a id="__codelineno-7-75" name="__codelineno-7-75" href="#__codelineno-7-75"></a><span class="k">mul</span><span class="kt">.f32</span><span class="w">         </span><span class="nv">%softmax_out</span><span class="o">,</span><span class="w"> </span><span class="nv">%exp_score</span><span class="o">,</span><span class="w"> </span><span class="nv">%inv_sum</span><span class="p">;</span>
+</span></code></pre></div>
+<p>The code illustrates the central advantage of <code>shfl.sync.bfly</code> for reductions:
+<strong>all lanes get the final result</strong>, not just lane 0. This is essential for softmax
+because every thread needs to normalize its own output — a broadcast-from-lane-0
+approach would require an extra <code>shfl.sync.idx</code> step and is strictly slower.</p>
+<p>The five-round structure (halving the XOR mask each round: 16 → 8 → 4 → 2 → 1)
+is the canonical binary tree over 32 elements. Each round halves the "unseen"
+portion of the warp; after 5 rounds, every lane has communicated with every other.</p>
+<hr />
+<h2 id="faq">FAQ<a class="headerlink" href="#faq" title="Permanent link">&para;</a></h2>
+<p><strong>1. Why is <code>shfl.sync</code> restricted to 32-bit values?</strong></p>
+<p>The SM's register routing network operates at 32-bit granularity — registers are
+physically 32 bits wide in the hardware. For 64-bit types, you issue two <code>shfl.sync</code>
+instructions on the <code>.lo</code> and <code>.hi</code> halves. CUDA's <code>__shfl_sync</code> intrinsic handles
+this automatically for <code>double</code>; in PTX you do it manually.</p>
+<p><strong>2. What happens if a lane's source is out-of-range (e.g. <code>down</code> from lane 31)?</strong></p>
+<p>For <code>up</code> and <code>down</code>, out-of-range lanes are clamped: the source wraps to the lane
+itself (i.e., the lane reads its own register). The optional predicate output <code>dst_p</code>
+tells you whether the source was in-bounds (1) or clamped (0). For <code>bfly</code> and <code>idx</code>,
+the source is always in-bounds by construction (XOR and modular lane index always
+produce a valid lane 0–31).</p>
+<p><strong>3. What's the <code>membermask</code> and when would I use something other than <code>0xffffffff</code>?</strong></p>
+<p><code>membermask</code> specifies which lanes are participating. All lanes with their bit set
+must execute the instruction; lanes without their bit set may not. Using a subset
+(e.g. <code>0x0000ffff</code> for lanes 0–15) is necessary when warps are not fully occupied
+— for example, when a CTA has 16 threads rather than 32. For full-warp operations in
+LLM kernels, <code>0xffffffff</code> is almost always correct.</p>
+<p><strong>4. Is there a 64-bit variant or an atomic version of <code>shfl.sync</code>?</strong></p>
+<p>No. <code>shfl.sync</code> is strictly <code>.b32</code> and non-atomic. It is a pure register routing
+operation — atomicity is not meaningful since each lane owns its own destination
+register. For 64-bit, split manually. For atomic cross-lane operations (unusual),
+the correct tool is shared memory plus <code>bar.sync</code> or <code>atom.shared</code>.</p>
+<p><strong>5. How many cycles does a warp reduction with <code>shfl.sync</code> take?</strong></p>
+<p>On Hopper, a <code>shfl.sync</code> has a latency of ~4 cycles when the source lane's value is
+ready. Five rounds with a dependent <code>max.f32</code> or <code>add.f32</code> in between cost roughly
+5 × (4 + 4) = ~40 cycles total for the full reduction. Compared to a shared-memory
+reduction (write → <code>bar.sync</code> → read: ~100–200 cycles depending on occupancy),
+<code>shfl.sync</code> is substantially faster and uses no shared memory bandwidth.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "content.code.annotate", "content.code.copy", "search.suggest", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
